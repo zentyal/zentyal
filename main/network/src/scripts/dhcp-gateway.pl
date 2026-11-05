@@ -27,7 +27,6 @@ write_file("/var/lib/zentyal/conf/${iface}_gw", $router);
 
 use EBox;
 use EBox::Global;
-use EBox::Util::Lock;
 use TryCatch;
 
 EBox::init();
@@ -39,16 +38,26 @@ EBox::debug("Called dhcp-gateway.pl with the following values: iface '$iface' ro
 $iface or exit;
 $router or exit;
 
+# NetworkManager reports IP4_GATEWAY as 0.0.0.0 when the lease carries no
+# router (e.g. a DHCP server that does not advertise one, or a bond whose
+# slaves are on different subnets). That is not a gateway, so there is
+# nothing to store, but the routing must still be regenerated: a lease event
+# re-adds the DHCP default route to the main table and the multi-WAN routing
+# has to remove it again.
+if ($router eq '0.0.0.0') {
+    try {
+        $network->regenGatewaysOnEvent();
+    } catch {
+    }
+    exit;
+}
+
 try {
     $network->setDHCPGateway($iface, $router);
 
-    # Do not call regenGateways if we are restarting changes, they
-    # are already going to be regenerated and also this way we
-    # avoid nested lock problems
-    my $ifupLock = EBox::Util::Lock::_lockFile('ifup');
-    unless (-f $ifupLock) {
-        $network->regenGateways();
-    }
+    # Regenerate the routing unless there are pending changes or a save is in
+    # progress.
+    $network->regenGatewaysOnEvent();
 } catch {
 }
 
