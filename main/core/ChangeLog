@@ -1,3 +1,7 @@
+HEAD
+	+ Add isExpired() method to check if any commercial edition is expired
+	+ Unify expired license behavior for all commercial editions, not just trial
+	+ Update cron script to stop services for any expired edition
 7.0.10
 	+ Avoid webadmin timeout when there are DNS resolution issues
 7.0.9
