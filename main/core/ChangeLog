@@ -1,3 +1,7 @@
+HEAD
+	+ Add isExpired() method to check if any commercial edition is expired
+	+ Unify expired license behavior for all commercial editions, not just trial
+	+ Update cron script to stop services for any expired edition
 8.0.10
 	+ Enhance upgrade process
 8.0.9
