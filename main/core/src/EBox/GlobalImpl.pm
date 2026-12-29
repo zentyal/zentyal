@@ -1222,6 +1222,21 @@ sub communityEdition
     return ($edition eq 'community');
 }
 
+# Method: isExpired
+#
+# Returns:
+#
+#    boolean - true if any edition (trial, professional, business, premium) is expired
+#
+sub isExpired
+{
+    my ($self) = @_;
+
+    my $edition = $self->edition();
+
+    return ($edition =~ /-expired$/);
+}
+
 # Method: addModuleToPostSave
 #
 #      Add a module to be saved after single normal saving changes

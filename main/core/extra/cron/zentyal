@@ -6,15 +6,19 @@ TIMEOUT="300"
 DEST="/var/lib/zentyal/latestversion"
 wget --timeout $TIMEOUT $URL -O $DEST >/dev/null 2>&1
 
-# Stop services if commercial trial expired
-if [ $(/usr/share/zentyal/shell '$global->edition()') == "trial-expired" ]; then
-  zs restart >/dev/null
-fi
-
+# Check license status first (updates .license_status)
+CHECK_RC=0
 if [ -f '/var/lib/zentyal/.commercial-edition' ]; then
   /usr/share/zentyal/check_license
+  CHECK_RC=$?
 fi
 
-if [ $? == 1 ]; then
+# Stop services if commercial license is expired
+EDITION=$(/usr/share/zentyal/shell '$global->edition()')
+if [[ "$EDITION" =~ -expired$ ]]; then
+  zs restart >/dev/null 2>&1
+fi
+
+if [ $CHECK_RC == 1 ]; then
   zs webadmin stop
 fi
