@@ -1,4 +1,4 @@
-HEAD
+7.0.11
 	+ Add isExpired() method to check if any commercial edition is expired
 	+ Unify expired license behavior for all commercial editions, not just trial
 	+ Update cron script to stop services for any expired edition
